@@ -114,22 +114,13 @@
     </a-scene>
 
     <script>
-        /* ==========================================================
-           1. KONFIGURASI (HANYA TAMBAH SFX LINKS)
-           ========================================================== */
         const config = {
             vWidth: 1.0, vHeight: 0.7, vPosY: 0,
-            animalType: 'kucing', 
-            animalColor: "#808000", 
-            colorScreen: "#F5F5DC", 
-            colorEnvBody: "#556b2f", 
-            colorEnvFlap: "#6b8e23", 
-            colorCard: "#ffffff", 
-            colorBtn: "#d4af37", 
-            colorBtnTxt: "#ffffff",
-            colorTutoBg: "#3d4e21",
+            animalType: 'kucing', animalColor: "#808000", 
+            colorScreen: "#F5F5DC", colorEnvBody: "#556b2f", colorEnvFlap: "#6b8e23", 
+            colorCard: "#ffffff", colorBtn: "#d4af37", colorBtnTxt: "#ffffff", colorTutoBg: "#3d4e21",
 
-            // Link SFX Baru
+            // Link SFX
             sfxPaper: "https://www.soundjay.com/misc/sounds/paper-slide-1.mp3",
             sfxBtn: "https://www.soundjay.com/buttons/sounds/button-16.mp3",
             sfxNext: "https://www.soundjay.com/buttons/sounds/button-50.mp3",
@@ -142,22 +133,19 @@
             btnLabelFinal: "LIHAT KEJUTAN"
         };
 
-        /* ==========================================================
-           2. LOGIKA UTAMA
-           ========================================================== */
         let slideIndex = 0;
         let isOpened = false;
 
-        // Inisialisasi Audio Objek
+        // Inisialisasi Audio
         const sndOpen = new Audio(config.sfxPaper);
         const sndClick = new Audio(config.sfxBtn);
         const sndNext = new Audio(config.sfxNext);
 
-        // Fungsi pancingan izin audio untuk mobile
+        // Pancingan Izin Audio (Wajib klik layar sekali di HP agar suara muncul)
         function unlockAudio() {
-            [sndOpen, sndClick, sndNext].forEach(s => { 
-                s.play().then(() => { s.pause(); s.currentTime = 0; }).catch(() => {});
-            });
+            sndOpen.play().then(() => { sndOpen.pause(); sndOpen.currentTime = 0; }).catch(() => {});
+            sndClick.play().then(() => { sndClick.pause(); sndClick.currentTime = 0; }).catch(() => {});
+            sndNext.play().then(() => { sndNext.pause(); sndNext.currentTime = 0; }).catch(() => {});
             window.removeEventListener('click', unlockAudio);
             window.removeEventListener('touchstart', unlockAudio);
         }
@@ -178,8 +166,11 @@
 
             const animal = document.getElementById('animal');
             animal.style.backgroundColor = config.animalColor;
+            
+            // Perbaikan Telinga (Kembali Kiri & Kanan)
             const el = document.getElementById('ear-l'), er = document.getElementById('ear-r');
-            if(config.animalType==='kucing'){ el.style.cssText="width:18px;height:18px;top:-9px;left:6px;border-radius:4px 12px 0 0;"; }
+            el.style.cssText="width:18px;height:18px;top:-9px;left:6px;border-radius:4px 12px 0 0;"; 
+            er.style.cssText="width:18px;height:18px;top:-9px;right:6px;border-radius:12px 4px 0 0;";
 
             const v = document.getElementById('vDisplay');
             v.setAttribute('width', config.vWidth); v.setAttribute('height', config.vHeight); v.setAttribute('position', `0 ${config.vPosY} 0`);
@@ -194,7 +185,7 @@
 
         function openEnvelope() {
             if (!isOpened) {
-                sndOpen.play().catch(() => {}); // <--- SUARA BUKA
+                sndOpen.play().catch(() => {}); 
                 document.getElementById('main-container').classList.add('is-open');
                 setTimeout(() => { document.getElementById('btn-next').style.display = 'inline-block'; }, 800);
                 isOpened = true;
@@ -203,19 +194,20 @@
 
         function handleSlide() {
             if (slideIndex < config.slides.length - 1) {
-                sndNext.play().catch(() => {}); // <--- SUARA LANJUT
+                sndNext.play().catch(() => {});
                 slideIndex++;
                 updateText();
             } else {
-                sndClick.play().catch(() => {}); // <--- SUARA FINAL
+                sndClick.play().catch(() => {});
                 document.getElementById('main-container').style.display = 'none';
                 document.getElementById('tutorial-ui').style.display = 'flex';
             }
         }
 
         function startCamera() {
-            sndClick.play().catch(() => {}); // <--- SUARA KLIK OKE
+            sndClick.play().catch(() => {});
             document.getElementById('tutorial-ui').style.display = 'none';
+            // Perintah wajib untuk menghidupkan kamera AR
             document.querySelector('a-scene').systems["mindar-image-system"].start();
         }
 
